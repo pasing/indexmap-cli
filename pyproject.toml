@@ -1,0 +1,105 @@
+[project]
+name = "musiva"
+version = "0.1.0a1.dev0"
+description = "Build web-optimised raster mosaics and tile indexes, publish them to OGC servers (GeoServer) and download tiles back."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE.md"]
+authors = [{ name = "Pasquale Inglese" }]
+requires-python = ">=3.11"
+keywords = ["gis", "mosaic", "geotiff", "cog", "geoserver", "ogc", "wfs", "geowebcache", "tile-index", "stac"]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Typing :: Typed",
+]
+dependencies = [
+    "httpx>=0.28",
+    "pydantic>=2.10",
+    "pydantic-settings>=2.7",
+    "pyogrio>=0.11",
+    "pyproj>=3.7",
+    "rasterio>=1.4.3",
+    "shapely>=2.0",
+    "typer>=0.15",
+]
+
+[project.optional-dependencies]
+http2 = ["httpx[http2]>=0.28"]
+# stac = ["pystac", "pystac-client", "stac-geoparquet"]   # T1
+
+[project.urls]
+Homepage = "https://github.com/pasing/musiva"
+Repository = "https://github.com/pasing/musiva"
+Issues = "https://github.com/pasing/musiva/issues"
+Changelog = "https://github.com/pasing/musiva/blob/main/CHANGELOG.md"
+
+[project.scripts]
+musiva = "musiva.cli.app:main"
+
+[build-system]
+requires = ["uv_build>=0.8,<0.12"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "jsonschema>=4.23",
+    "mypy>=1.15",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.11",
+]
+
+# --------------------------------------------------------------------------- tools
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "RUF", "PTH", "S", "N", "C4", "PL", "TID"]
+# PLC0415: lazy imports are deliberate (fast CLI start-up, see AGENTS.md).
+ignore = ["PLR0913", "PLR2004", "PLC0415"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR2004"]
+"scripts/**" = ["S603", "T201"]
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "tests"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["rasterio.*", "pyogrio.*", "shapely.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers"
+testpaths = ["tests"]
+markers = [
+    "integration: needs a live GeoServer (deselect with -m 'not integration')",
+    "slow: long-running test or benchmark",
+]
+
+[tool.coverage.run]
+source = ["musiva"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "\\.\\.\\."]
